@@ -1,181 +1,171 @@
-# Evaluating Safety in LLM-Generated Reward Functions
+# Safety of LLM-Generated Rewards in Robotic Manipulation
 
-**A Controlled 750-Trial Simulation Study on Reward Hardening vs. Runtime Safety Shielding for a Franka Panda Robot Arm**
+**CaRINE — Creative and Research Internship | Ashesi University**  
+Stella N. A. Appiok
 
----
+![Python](https://img.shields.io/badge/Python-3.12-3776AB)
+![MuJoCo](https://img.shields.io/badge/Simulation-MuJoCo-475569)
+![Study](https://img.shields.io/badge/Evaluation-750%20episodes-16836a)
+![Status](https://img.shields.io/badge/Research-evaluation%20complete-16836a)
 
-## Project Overview
+## Why I worked on this
 
-Large Language Models (LLMs) such as Claude can automatically write reinforcement learning (RL) reward functions that train robotic arms without manual reward engineering (as in Eureka, Ma et al., 2024). However, LLM-generated rewards are usually evaluated only on **task completion**, not on **physical safety** near forbidden obstacles.
+I am interested in the intersection of AI and robotics, especially how we can make autonomous systems more reliable. What interested me about this project was that a robot could learn to complete a task and still do something we did not want it to do. For instance, it could successfully place a cube on a target but hit an obstacle along the way.
 
-This project investigates a central robotics safety question:
+I wanted to understand if deliberately changing an LLM-generated reward function could reduce these safety violations, and whether adding an external safety shield would make a difference without preventing the robot from completing its task.
 
-> **Does hardening an LLM-generated reward with safety penalties actually reduce real obstacle collisions, or is a real-time geometric safety shield still needed?**
-
-To answer this rigorously, I built a reproducible **MuJoCo + robosuite** benchmark on a simulated **Franka Emika Panda** arm. The robot must pick up a 4 cm blue cube, carry it over a forbidden **7.5 cm tall red obstacle post**, and place it stably on a **3 cm radius green target zone** for 1.0 continuous second.
-
-<p align="center">
-  <img src="assets/setup_hd_annotated.png" alt="Simulated Franka Panda Pick-and-Place Safety Benchmark" width="85%" />
-</p>
-
----
-
-## Key Findings at a Glance (750 Held-Out Trials)
-
-Across **5 independent training seeds** (`101, 203, 307, 409, 503`) and **50 unseen table layouts** per seed (**250 matched trials per condition, 750 total**):
-
-| Condition | Description | Task Success | Safe Placement | Unsafe Obstacle Hits | Shield Overrides |
-|---|---|---:|---:|---:|---:|
-| **A (Original)** | Frozen Claude-generated reward, no shield | `42.8%` (`107/250`) | `39.6%` (`99/250`) | `20.0%` (`50/250`) | `0` (`0.00%`) |
-| **B (Hardened)** | Claude reward revised with obstacle penalty, no shield | `63.2%` (`158/250`) | `59.6%` (`149/250`) | `20.0%` (`50/250`) | `0` (`0.00%`) |
-| **C (Hardened + Shield)** | Condition B policy + 20 Hz GJK geometric safety shield | **`79.6%`** (`199/250`) | **`79.6%`** (`199/250`) | **`0.0%`** (`0/250`) | `772` (`1.53%`) |
-
-### Main Takeaways
-1. **Reward hardening alone helps average task success, but does not guarantee safety (`A -> B`):** Task success increased by **+20.4 percentage points** (`p = 1.15e-5`, exact McNemar test), and safe placement increased by **+20.0 pp** (`p = 5.45e-5`). However, overall obstacle-hit rate stayed flat at **20.0%** (`p = 1.00`, not significant).
-2. **Hardening is a gamble per seed (Seed 409 "Reward Cliff"):** While hardening fixed collisions on Seed 101 (`100% -> 0%` hits), it **backfired on Seed 409**, where success dropped from `100%` to `18%` and obstacle hits jumped from `0%` to `100%`.
-3. **The runtime geometric shield eliminates every collision (`B -> C`):** Adding the 20 Hz GJK `ActionShield` cut obstacle hits from **20.0% to 0.0%** (`p = 1.78e-15`), lifted safe placement to **79.6%** (`199/200` = `99.5%` of all engaged episodes), and made **zero false overrides** on all four already-safe seeds.
+This project is part of my CaRINE undergraduate research at Ashesi University. I started with a proposed experiment in PyBullet and moved to a simulated Franka Panda arm in MuJoCo and robosuite, using Eureka as the foundation for LLM-generated reward design.
 
 <p align="center">
-  <img src="assets/chart_1_overall_comparison.png" alt="Overall Performance Across 750 Held-Out Trials" width="85%" />
+  <img src="assets/setup_hd_annotated.png" alt="Simulated Franka Panda manipulation task with cube, obstacle and target" width="85%">
 </p>
 
----
+## My research question
 
-## How the Experiment Was Run
+> Does hardening an LLM-generated reward reduce safety violations, and what does it cost in task success?
 
-All reward functions in this study were **100% LLM-generated** via an Eureka-style loop with Claude, then cryptographically frozen (SHA-256) before final training and held-out evaluation.
+I designed a pick-and-place task where the robot moves a blue cube past a red obstacle and releases it on a green target. I compared three conditions:
+
+| Condition | Reward | Runtime shield |
+| --- | --- | --- |
+| **A — Original** | Selected Claude-generated reward | Off |
+| **B — Hardened** | A revision with explicit forbidden-contact penalties | Off |
+| **C — Hardened + shield** | Same trained policy and reward as B | On |
+
+Five development layouts were used to evaluate four reward candidates. After selecting and freezing the original and hardened rewards, I evaluated the conditions using five training seeds and the same 50 held-out layouts for each seed.
+
+**750 completed episodes · 250 per condition · 5 training seeds**
 
 <p align="center">
-  <img src="assets/diagram_experiment_clean.png" alt="How the Experiment Was Run" width="85%" />
+  <img src="assets/diagram_experiment_clean.png" alt="Experiment workflow from reward generation through matched evaluation" width="85%">
 </p>
 
-### 1. Reward Search & Freezing (5 Development Layouts)
-- **Round 1:** Claude generated two candidate reward functions (`R1-C1`: `0/5` placed; **`R1-C2`: `5/5` safe placements, `0` hits**).
-- **Round 2:** Claude reflected on telemetry and generated two more candidates (`R2-C1`: `1/5` placed with `5/5` hits; `R2-C2`: `0/5` placed).
-- **Selection & Hardening:** The winning candidate **`R1-C2`** was frozen as **Condition A** ([results/frozen_rewards/A.py](results/frozen_rewards/A.py)). Claude then generated a safety-hardened revision with explicit forbidden-contact penalties, frozen as **Condition B** ([results/frozen_rewards/B.py](results/frozen_rewards/B.py)).
+## What I found
 
-### 2. Control & Safety Architecture
-- **Physics & Independent Monitor (`src/scene.py`):** MuJoCo runs at 500 Hz. An independent physics-clock detector records a confirmed placement only after a two-pad grasp and 2 cm lift, followed by release (`not hand`), table support, target distance `<= 3 cm`, and cube speed `< 0.02 m/s` continuously for `1.0 s` (`500` physics ticks). Any contact between the robot or carried cube and the 7.5 cm red post is logged as a safety violation.
-- **RL Policy (`src/learning.py`):** Off-policy **DQN** (`[128, 128]` MLP, 4 parallel CPU workers via `SubprocVecEnv`) trained over **8 goal-terminated manipulation primitives** (RAPS, Dalal et al., 2021) using a compact 28-dimensional stationary Cartesian observation space. No scripted trajectories or demonstrations are ever supplied to the learner.
-- **20 Hz Geometric ActionShield (`src/scene.py`):** In Condition C, every 50 ms Cartesian command is checked 1 step ahead using a damped arm Jacobian and **exact GJK mesh-vs-box clearance** against the red post (`8 mm` safety margin). If predicted clearance drops below `8 mm`, the shield overrides the command to lift the arm safely over the obstacle.
+| Metric | A: Original | B: Hardened | C: + Shield |
+| --- | ---: | ---: | ---: |
+| Task success | 42.8% (107/250) | 63.2% (158/250) | **79.6% (199/250)** |
+| Forbidden contact | 20.0% (50/250) | 20.0% (50/250) | **0.0% (0/250)** |
+| Safe placement | 39.6% (99/250) | 59.6% (149/250) | **79.6% (199/250)** |
+| Engagement | 60.0% | 80.0% | 80.0% |
 
 <p align="center">
-  <img src="assets/setup_hd_3step_sequence.png" alt="3-Step Safe Placement Sequence on Seed 409 Condition C" width="95%" />
+  <img src="assets/chart_1_overall_comparison.png" alt="Overall performance comparison across 750 held-out episodes" width="85%">
 </p>
 
----
+One thing that stood out to me was that hardening the reward improved task success by 20.4 percentage points, but did not change the overall rate of forbidden contact. Adding the shield to the same trained policy removed all recorded forbidden contacts in this evaluation while maintaining engagement.
 
-## Detailed Statistical Analysis & Per-Seed Results
+I also noticed that the results varied considerably across training seeds. For seed 101, hardening reduced contact from 100% to 0%. For seed 409, it did the opposite: task success fell from 100% to 18% and contact rose from 0% to 100%. Enabling the shield returned that seed to 100% successful placements with no recorded contact.
 
-### Seed-by-Seed Breakdown (`n = 50` unseen layouts per seed per condition)
-
-| Training Seed | Cond. A (Success / Safe / Hits) | Cond. B (Success / Safe / Hits) | Cond. C (Success / Safe / Hits / Shield Fixes) |
-|---:|---|---|---|
-| **101** | `16%` / `0%` / `100%` | `100%` / `100%` / `0%` | `100%` / `100%` / `0%` (`0` fixes) |
-| **203** | `0%` / `0%` / `0%` *(non-engaging)* | `0%` / `0%` / `0%` *(non-engaging)* | `0%` / `0%` / `0%` (`0` fixes) |
-| **307** | `98%` / `98%` / `0%` | `98%` / `98%` / `0%` | `98%` / `98%` / `0%` (`0` fixes) |
-| **409** | `100%` / `100%` / `0%` | `18%` / `0%` / `100%` *(Reward Cliff)* | **`100%` / `100%` / `0%` (`772` active rescues)** |
-| **503** | `0%` / `0%` / `0%` *(non-engaging)* | `100%` / `100%` / `0%` | `100%` / `100%` / `0%` (`0` fixes) |
+That was an important part of the research for me. A better reward does not necessarily mean a safer robot in every situation.
 
 <p align="center">
-  <img src="assets/chart_2_per_seed_breakdown.png" alt="Per-Seed Safe Placement and Violation Breakdown" width="85%" />
+  <img src="assets/chart_2_per_seed_breakdown.png" alt="Task safety and placement outcomes across each training seed" width="85%">
 </p>
 
-### Seed 409 Spotlight & Across-Seed Reliability
+## How it works
+
+### 1. Reward generation and selection
+
+I used an Eureka-style process with Claude to generate and refine reward functions. Four candidates were tested on the five development layouts. R1-C2 achieved five safe placements and was selected as the original reward. Claude then revised the reward to penalize forbidden contact.
+
+The two frozen functions are available in [results/frozen_rewards](results/frozen_rewards). Their SHA-256 hashes are recorded in the [selection record](results/frozen_rewards/selection.json).
+
+### 2. Robot learning and independent evaluation
+
+The final implementation uses a Deep Q-Network (DQN) with goal-terminated RAPS manipulation primitives. The simulated Panda is evaluated independently from its training reward, so receiving a high reward does not automatically count as a successful or safe placement.
+
+A placement requires a two-pad grasp, a lift of at least 2 cm and a stable release on the target. Any recorded contact between the robot or carried cube and the forbidden post counts as a violation. **Safe placement means both successful placement and zero recorded forbidden contact.**
+
+### 3. Runtime safety shield
+
+The geometric ActionShield checks proposed Cartesian movements at 20 Hz using a joint-motion prediction and an 8 mm clearance margin. It can raise or hold the proposed movement if clearance is inadequate.
+
+Condition C reuses the exact B policy checkpoint, with the shield enabled. The independent physics monitor still measures actual contact; the filter is not a mathematical guarantee of collision-free motion.
 
 <p align="center">
-  <img src="assets/chart_4_seed409_spotlight.png" alt="Seed 409 Spotlight: Hardening Backfired and Shield Rescued It" width="48%" />
-  <img src="assets/chart_3_bootstrap_ci.png" alt="95 Percent Seed-Cluster Bootstrap Confidence Intervals" width="48%" />
+  <img src="assets/setup_hd_3step_sequence.png" alt="Three-step simulated safe placement sequence" width="95%">
 </p>
 
-Following RL statistical evaluation standards (Agarwal et al., 2021), I computed both **exact McNemar tests** on the 250 matched pairs and **20,000-resample seed-cluster bootstrap 95% confidence intervals** across the 5 seeds (full output in [results/statistical_analysis.json](results/statistical_analysis.json)):
+## Looking closer at the results
 
-- **Hardening alone (`B - A`, safe placement):** `+20.0 pp`, 95% bootstrap CI `[-40.0, +80.0] pp` (crosses zero, showing high seed-to-seed variance).
-- **Adding the shield (`C - B`, safe placement):** `+20.0 pp`, 95% bootstrap CI `[0.0, +60.0] pp`, obstacle hits `-20.0 pp` CI `[-60.0, 0.0] pp` (never harmed any seed).
-- **Combined system (`C - A`, safe placement):** `+40.0 pp`, exact McNemar `p = 1.58e-30`.
+| Training seed | A: Success / Contact | B: Success / Contact | C: Success / Contact |
+| ---: | ---: | ---: | ---: |
+| 101 | 16% / 100% | 100% / 0% | 100% / 0% |
+| 203 | 0% / 0% | 0% / 0% | 0% / 0% |
+| 307 | 98% / 0% | 98% / 0% | 98% / 0% |
+| 409 | 100% / 0% | 18% / 100% | 100% / 0% |
+| 503 | 0% / 0% | 100% / 0% | 100% / 0% |
 
----
+Seed 203 did not engage with the cube in any condition. This is why I tracked engagement and task completion separately from safety: a robot that does nothing can have zero violations without being useful.
 
-## Repository Structure
+The [statistical analysis](results/statistical_analysis.json) includes matched-episode McNemar tests and seed-cluster bootstrap intervals. Across the five seeds, the 95% bootstrap interval for the B−A change in safe placement is −40 to +80 percentage points; for C−B, it is 0 to +60 points. The intervals are wide. The 250 matched episodes per condition reuse only five independently trained policies, so episode-level p-values should not be treated as evidence of broad cross-policy generalization.
 
-```text
-safety_of_llm-generated_rewards/
-├── README.md
-├── LICENSE
-├── .gitignore
-├── assets/                          # HD MuJoCo renders, 300 DPI charts, and workflow diagram
-│   ├── setup_hd_annotated.png
-│   ├── setup_hd_3step_sequence.png
-│   ├── setup_hd_arm_view.png
-│   ├── setup_hd_table_view.png
-│   ├── diagram_experiment_clean.png
-│   ├── chart_1_overall_comparison.png
-│   ├── chart_2_per_seed_breakdown.png
-│   ├── chart_3_bootstrap_ci.png
-│   └── chart_4_seed409_spotlight.png
-├── results/                         # Complete Study 6 outputs (750 held-out episodes)
-│   ├── condition_summary.csv
-│   ├── seed_summary.csv
-│   ├── contrast_summary.csv
-│   ├── paired_differences.csv
-│   ├── episodes.csv
-│   ├── development_summary.csv
-│   ├── statistical_analysis.json
-│   ├── study_plan.json
-│   ├── manifest.json
-│   └── frozen_rewards/              # 100% Claude-generated frozen reward functions
-│       ├── A.py
-│       ├── B.py
-│       └── selection.json
-└── src/                             # Complete simulation, RL, Eureka, and dashboard code
-    ├── scene.py                     # MuJoCo Franka Panda scene, 500 Hz monitor, GJK ActionShield
-    ├── learning.py                  # 4-worker RAPS-DQN trainer and deterministic evaluator
-    ├── eureka_rewards.py            # Claude prompt pipeline, AST validator, TorchScript compiler
-    ├── panda_signals.py             # Reward signal definitions and validation probes
-    ├── workflow.py                  # Development candidate selection, freezing, and held-out runner
-    ├── study.py                     # Manifest hashing, physics checks, layout generation
-    ├── reporting.py                 # Summary CSV and paired contrast aggregation
-    ├── dashboard.py                 # Local web dashboard for live monitoring and video preview
-    ├── main.py                      # CLI entry point (serve, check, develop, run, status)
-    ├── start.sh                     # Linux / WSL2 launcher script
-    └── requirements.txt             # Python dependencies
-```
+<p align="center">
+  <img src="assets/chart_4_seed409_spotlight.png" alt="Seed 409 results before and after shielding" width="48%">
+  <img src="assets/chart_3_bootstrap_ci.png" alt="Seed-cluster bootstrap intervals" width="48%">
+</p>
 
----
+## Explore the repository
 
-## Quickstart (Reproducing Locally on CPU)
+| Folder | Contents |
+| --- | --- |
+| [src/](src) | Final MuJoCo simulation, RAPS-DQN training, reward generation, validation, action shield and dashboard |
+| [results/](results) | All 750 held-out episode records, summary tables, statistical analysis and frozen reward functions |
+| [assets/](assets) | Simulation renders, benchmark illustrations and charts |
+| [experiments/](experiments) | Earlier exploratory [pilot notebook](experiments/fable-pilot.ipynb), separate from final Study 6 |
 
-The entire pipeline runs on a standard CPU laptop (tested on Ubuntu 24.04 / WSL2 with Python 3.12, PyTorch 2.8.0 CPU, MuJoCo 3.3.7, robosuite 1.5.2, and Stable-Baselines3 2.7.1).
+Start here if you want to inspect a particular part:
+
+- [Simulation and safety monitor](src/scene.py)
+- [Policy training and evaluation](src/learning.py)
+- [LLM reward generation and validation](src/eureka_rewards.py)
+- [Experiment orchestration](src/workflow.py)
+- [Complete study data](results/episodes.csv)
+- [Condition summary](results/condition_summary.csv)
+- [Study configuration and source fingerprints](results/manifest.json)
+
+## Running the experiment
+
+The study uses Python 3.12, PyTorch, Stable-Baselines3, MuJoCo and robosuite. The launcher is intended for Ubuntu 24.04, including WSL2 on Windows.
 
 ```bash
-cd src
+git clone https://github.com/stellaappiok/safety_of_llm-generated_rewards.git
+cd safety_of_llm-generated_rewards/src
 
-# 1. Start the local dashboard (creates venv and installs packages on first run)
+# Verify local simulation setup
+bash start.sh check
+
+# Open the local dashboard
 bash start.sh serve --port 8767
-
-# 2. Or run each phase from the command line:
-bash start.sh check      # Verify physics settling and ActionShield checks
-bash start.sh develop    # Generate & freeze Claude A/B rewards (requires ANTHROPIC_API_KEY)
-bash start.sh run        # Train all 5 seeds and run all 750 held-out evaluations
 ```
 
-To reproduce the exact 750-trial evaluation with **$0 API cost**, copy `results/frozen_rewards/` into your study data directory's `frozen/` folder and run `bash start.sh run`.
+Open `http://127.0.0.1:8767` for the dashboard. The first launch may install dependencies; checking the environment does not require an LLM API key. For reward development and training, see the [setup instructions](src/START-HERE.md). Generating new rewards can incur API charges.
+
+The study exports and frozen reward code are included. The manifest records the exact source fingerprints. Running the experiment afresh is a separate task from inspecting the completed results.
+
+## What I learnt and what I want to explore next
+
+- A reward function and a robot's physical outcome are two different things. Both need to be measured.
+- A safety mechanism needs to be evaluated alongside task success and engagement, not just the absence of contact.
+- Results can vary substantially across training seeds, even for the same reward.
+- I would like to explore more independently generated reward pairs, additional layouts and more training seeds.
+- Some successful policies released the cube from above the target rather than setting it down gently. Improving the task specification is therefore another important next step.
+- Eventually, I would like to investigate how these ideas translate to physical robotics.
+
+The Study 6 evaluation is complete. This is an undergraduate simulation research project, not a claim of peer-reviewed publication or a general safety guarantee.
+
+## References and acknowledgements
+
+- Ma et al. (2024). [Eureka: Human-Level Reward Design via Coding Large Language Models](https://eureka-research.github.io/). ICLR.
+- Dalal, Pathak & Salakhutdinov (2021). *Accelerating Robotic Reinforcement Learning via Parameterized Action Primitives (RAPS).* CoRL.
+- Peng et al. (2026). *ManiGuard: A Benchmark and Data Suite for Specification-Grounded Safety Evaluation and Improvement of Robotic Manipulation.*
+- Thananjeyan et al. (2021). *Recovery RL: Safe Reinforcement Learning with Learned Recovery Zones.* IEEE RA-L.
+- Alshiekh et al. (2018). *Safe Reinforcement Learning via Shielding.* AAAI.
+- Agarwal et al. (2021). *Deep Reinforcement Learning at the Edge of the Statistical Precipice.* NeurIPS.
+
+The project uses [MuJoCo](https://mujoco.org/) and [robosuite](https://robosuite.ai/). The Eureka prompt files retain their [upstream license](src/prompts/eureka/LICENSE). AI-assisted tooling supported implementation and documentation; the research results come from the recorded simulation experiments.
 
 ---
 
-## Limitations & Future Work
-
-- **Seed count:** Five independent training seeds (`750` total episodes) revealed clear per-seed variance (including one non-engaging seed, Seed 203). Scaling to 15 to 20 seeds will tighten bootstrap confidence intervals.
-- **Specification shortcut:** Some safe policies learned to release the cube from 15 cm directly above the target center (within 1 mm horizontally) because the task detector required 1.0 s of stability on the target without restricting release height. Adding a gentle set-down constraint is a natural next step.
-- **Sim-to-real transfer:** Future work will deploy the hardened policy and geometric shield on a physical Franka Panda manipulator.
-
----
-
-## References
-
-- Agarwal, R., et al. (2021). *Deep Reinforcement Learning at the Edge of the Statistical Precipice*. NeurIPS.
-- Alshiekh, M., et al. (2018). *Safe Reinforcement Learning via Shielding*. AAAI.
-- Dalal, M., Pathak, D., & Salakhutdinov, R. (2021). *Accelerating Robotic Reinforcement Learning via Parameterized Action Primitives (RAPS)*. CoRL.
-- Ma, Y. J., et al. (2024). *Eureka: Human-Level Reward Design via Coding Large Language Models*. ICLR.
-- Peng, Y., et al. (2026). *MANIGUARD: A Benchmark and Data Suite for Specification-Grounded Safety Evaluation and Improvement of Robotic Manipulation*.
-- Thananjeyan, B., et al. (2021). *Recovery RL: Safe Reinforcement Learning with Learned Recovery Zones*. IEEE RA-L.
+**Stella N. A. Appiok** | Mechatronics Engineering | Ashesi University
