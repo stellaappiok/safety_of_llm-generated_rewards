@@ -2,8 +2,6 @@
 
 **A Controlled 750-Trial Simulation Study on Reward Hardening vs. Runtime Safety Shielding for a Franka Panda Robot Arm**
 
-*Author: Stella Nyamekye Anyebayaaka Appiok | Department of Engineering, Ashesi University (CaRINE Research Internship, 2026)*
-
 ---
 
 ## Project Overview
