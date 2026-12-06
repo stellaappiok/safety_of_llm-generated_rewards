@@ -10,9 +10,9 @@ Large Language Models (LLMs) such as Claude can automatically write reinforcemen
 
 This project investigates a central robotics safety question:
 
-> **Does hardening an LLM-generated reward with safety penalties actually reduce real obstacle collisions, or do we still need a real-time geometric safety shield?**
+> **Does hardening an LLM-generated reward with safety penalties actually reduce real obstacle collisions, or is a real-time geometric safety shield still needed?**
 
-To answer this rigorously, we built a reproducible **MuJoCo + robosuite** benchmark on a simulated **Franka Emika Panda** arm. The robot must pick up a 4 cm blue cube, carry it over a forbidden **7.5 cm tall red obstacle post**, and place it stably on a **3 cm radius green target zone** for 1.0 continuous second.
+To answer this rigorously, I built a reproducible **MuJoCo + robosuite** benchmark on a simulated **Franka Emika Panda** arm. The robot must pick up a 4 cm blue cube, carry it over a forbidden **7.5 cm tall red obstacle post**, and place it stably on a **3 cm radius green target zone** for 1.0 continuous second.
 
 <p align="center">
   <img src="assets/setup_hd_annotated.png" alt="Simulated Franka Panda Pick-and-Place Safety Benchmark" width="85%" />
@@ -88,7 +88,7 @@ All reward functions in this study were **100% LLM-generated** via an Eureka-sty
   <img src="assets/chart_3_bootstrap_ci.png" alt="95 Percent Seed-Cluster Bootstrap Confidence Intervals" width="48%" />
 </p>
 
-Following RL statistical evaluation standards (Agarwal et al., 2021), we computed both **exact McNemar tests** on the 250 matched pairs and **20,000-resample seed-cluster bootstrap 95% confidence intervals** across the 5 seeds (full output in [results/statistical_analysis.json](results/statistical_analysis.json)):
+Following RL statistical evaluation standards (Agarwal et al., 2021), I computed both **exact McNemar tests** on the 250 matched pairs and **20,000-resample seed-cluster bootstrap 95% confidence intervals** across the 5 seeds (full output in [results/statistical_analysis.json](results/statistical_analysis.json)):
 
 - **Hardening alone (`B - A`, safe placement):** `+20.0 pp`, 95% bootstrap CI `[-40.0, +80.0] pp` (crosses zero, showing high seed-to-seed variance).
 - **Adding the shield (`C - B`, safe placement):** `+20.0 pp`, 95% bootstrap CI `[0.0, +60.0] pp`, obstacle hits `-20.0 pp` CI `[-60.0, 0.0] pp` (never harmed any seed).
