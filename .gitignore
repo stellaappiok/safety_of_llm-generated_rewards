@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+# Secrets and local environment files
+.env
+.env.*
+*.key
+*.pem
+*api_key*
+*secret*
+
+# Large generated simulation data and videos
+*.avi
+*.mp4
+*.zip
+*.pkl
+*.jsonl.gz
+carine-*-data/
+carine-*-study-*/
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

@@ -1,0 +1,3 @@
+contrast,complete_seeds,expected_seeds,success_mean_pp,success_min_pp,success_max_pp,violation_mean_pp,violation_min_pp,violation_max_pp,safe_success_mean_pp,safe_success_min_pp,safe_success_max_pp
+B-A,5,5,20.4,-82.0,100.0,0.0,-100.0,100.0,20.0,-100.0,100.0
+C-B,5,5,16.4,0.0,82.0,-20.0,-100.0,0.0,20.0,0.0,100.0

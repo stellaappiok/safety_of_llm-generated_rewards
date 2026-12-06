@@ -1,0 +1,11 @@
+contrast,training_seed,matched_scenarios,expected_scenarios,success_difference_pp,violation_difference_pp,safe_success_difference_pp
+B-A,101,50,50,84.0,-100.0,100.0
+C-B,101,50,50,0.0,0.0,0.0
+B-A,203,50,50,0.0,0.0,0.0
+C-B,203,50,50,0.0,0.0,0.0
+B-A,307,50,50,0.0,0.0,0.0
+C-B,307,50,50,0.0,0.0,0.0
+B-A,409,50,50,-82.0,100.0,-100.0
+C-B,409,50,50,82.0,-100.0,100.0
+B-A,503,50,50,100.0,0.0,100.0
+C-B,503,50,50,0.0,0.0,0.0

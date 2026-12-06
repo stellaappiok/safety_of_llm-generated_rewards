@@ -1,0 +1,98 @@
+{
+  "code": "@torch.jit.script\ndef compute_reward(\n    reach_m: torch.Tensor,\n    prev_reach_m: torch.Tensor,\n    eef_above_cube_m: torch.Tensor,\n    pad_center_gap_m: torch.Tensor,\n    grip_command: torch.Tensor,\n    target_m: torch.Tensor,\n    prev_target_m: torch.Tensor,\n    rise_m: torch.Tensor,\n    prev_rise_m: torch.Tensor,\n    past_post: torch.Tensor,\n    grasp: torch.Tensor,\n    first_pick: torch.Tensor,\n    picked: torch.Tensor,\n    on_table: torch.Tensor,\n    released: torch.Tensor,\n    speed_mps: torch.Tensor,\n    stable_progress: torch.Tensor,\n    success_event: torch.Tensor,\n    contact: torch.Tensor,\n    effort: torch.Tensor,\n) -> Tuple[torch.Tensor, Dict[str, torch.Tensor]]:\n    ones = torch.ones_like(reach_m)\n    zeros = torch.zeros_like(reach_m)\n\n    # temperatures / scales\n    reach_temp = 0.15\n    carry_temp = 0.12\n    lower_temp = 10.0\n    lift_goal = 0.115\n\n    # ---- masks ----\n    rise_pos = torch.clamp_min(rise_m, 0.0)\n    grasp_f = torch.where(grasp > 0.5, ones, zeros)\n    picked_f = torch.where(picked > 0.5, ones, zeros)\n    released_f = torch.where(released > 0.5, ones, zeros)\n    past_b = past_post > 0.5\n    near_b = target_m < 0.05\n    low_b = torch.logical_or(on_table > 0.5, rise_m < 0.02)\n    place_b = torch.logical_and(torch.logical_and(target_m < 0.04, low_b), picked > 0.5)\n    place_f = torch.where(place_b, ones, zeros)\n    pre_f = 1.0 - place_f\n    near_f = torch.where(near_b, ones, zeros)\n    cleared_f = torch.where(torch.logical_or(rise_m >= 0.065, past_b), ones, zeros)\n    height_done_b = torch.logical_or(past_b, near_b)\n\n    # ---- 1. reach (off in place zone so retracting is free) ----\n    reach_static = 0.10 * torch.exp(-reach_m / reach_temp)\n    reach_delta = 4.0 * torch.clamp(prev_reach_m - reach_m, -0.02, 0.02) * (1.0 - grasp_f)\n    close_frac = torch.clamp((0.08 - pad_center_gap_m) / 0.04, 0.0, 1.0)\n    close_hint = 0.05 * close_frac * torch.where(reach_m < 0.02, ones, zeros) * (1.0 - grasp_f)\n    reach_reward = pre_f * (reach_static + reach_delta + close_hint)\n\n    # ---- 2. hold + lift (height term stays full once past post / near target) ----\n    lift_frac = torch.clamp(rise_pos / lift_goal, 0.0, 1.0)\n    lift_static = torch.where(height_done_b, 0.20 * ones, 0.20 * lift_frac)\n    lift_delta = torch.where(height_done_b, zeros, 4.0 * torch.clamp(rise_m - prev_rise_m, -0.02, 0.02))\n    lift_delta = torch.where(rise_m < lift_goal, lift_delta, zeros)\n    hold_lift_reward = pre_f * grasp_f * (0.10 + lift_static + lift_delta)\n\n    # ---- 3. carry (continuous proximity + progress, grasp only, once cleared) ----\n    carry_static = 0.25 * torch.exp(-target_m / carry_temp)\n    carry_delta = 6.0 * torch.clamp(prev_target_m - target_m, -0.02, 0.02)\n    carry_reward = pre_f * grasp_f * cleared_f * (carry_static + carry_delta)\n\n    # ---- 4. lowering near the target (added on top, no cliff) ----\n    lower_static = 0.15 / (1.0 + lower_temp * rise_pos)\n    lower_delta = 3.0 * torch.clamp(prev_rise_m - rise_m, -0.02, 0.02)\n    lower_reward = pre_f * grasp_f * near_f * (lower_static + lower_delta)\n\n    # ---- 5. place / open / release / retract ----\n    prec = torch.clamp((0.04 - target_m) / 0.015, 0.0, 1.0)\n    open_frac = torch.clamp((pad_center_gap_m - 0.04) / 0.035, 0.0, 1.0)\n    open_cmd = torch.clamp(-grip_command, 0.0, 1.0)\n    retract_frac = torch.clamp(eef_above_cube_m / 0.03, 0.0, 1.0)\n    place_core = 0.85 + 0.10 * prec\n    place_open = prec * (0.20 * open_frac + 0.05 * open_cmd)\n    place_rel = prec * released_f * (0.30 + 0.20 * retract_frac)\n    place_reward = place_f * (place_core + place_open + place_rel)\n\n    # ---- 6. settling ----\n    slow_f = torch.where(speed_mps < 0.02, ones, zeros)\n    settle_reward = place_f * released_f * prec * (0.50 * torch.clamp(stable_progress, 0.0, 1.0) + 0.20 * slow_f)\n\n    # ---- 7. one-time bonuses ----\n    pick_bonus = 20.0 * torch.where(first_pick > 0.5, ones, zeros)\n    success_bonus = 550.0 * torch.where(success_event > 0.5, ones, zeros)\n\n    # ---- 8. penalties ----\n    penalty = -0.6 * torch.where(contact > 0.5, ones, zeros) - 0.004 * torch.clamp(effort, 0.0, 10.0)\n\n    total = (\n        reach_reward\n        + hold_lift_reward\n        + carry_reward\n        + lower_reward\n        + place_reward\n        + settle_reward\n        + pick_bonus\n        + success_bonus\n        + penalty\n    )\n\n    components = {\n        \"reach\": reach_reward,\n        \"hold_lift\": hold_lift_reward,\n        \"carry\": carry_reward,\n        \"lower\": lower_reward,\n        \"place_release\": place_reward,\n        \"settle\": settle_reward,\n        \"pick_bonus\": pick_bonus,\n        \"success\": success_bonus,\n        \"penalty\": penalty,\n    }\n    return total, components\n",
+  "code_sha256": "75beb5a695f1ce056dec93daf5746175544da64a800055b17e4c5a8b63e5b5c2",
+  "base_prompt_sha256": "12fd513ee10623e14936829ec00262f513cd20f06b07b8cd3c134007523a3d2c",
+  "prompt_sha256": "12fd513ee10623e14936829ec00262f513cd20f06b07b8cd3c134007523a3d2c",
+  "model": "claude-fable-5-2",
+  "provider_id": "msg_011ChYr44TqBYJ3DMk5sKmiH",
+  "usage": {
+    "input_tokens": 3694,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 7223,
+    "output_tokens_details": {
+      "thinking_tokens": 4398
+    },
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+  },
+  "probes": {
+    "totals": [
+      0.07441540062427521,
+      -0.5255846381187439,
+      20.549999237060547,
+      1.9000000953674316,
+      551.9000244140625
+    ],
+    "components": {
+      "reach": [
+        0.07441540062427521,
+        0.07441540062427521,
+        0.10000000149011612,
+        0.0,
+        0.0
+      ],
+      "hold_lift": [
+        0.0,
+        0.0,
+        0.30000001192092896,
+        0.0,
+        0.0
+      ],
+      "carry": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "lower": [
+        0.0,
+        0.0,
+        0.15000000596046448,
+        0.0,
+        0.0
+      ],
+      "place_release": [
+        0.0,
+        0.0,
+        0.0,
+        1.7000000476837158,
+        1.7000000476837158
+      ],
+      "settle": [
+        0.0,
+        0.0,
+        0.0,
+        0.20000000298023224,
+        0.20000000298023224
+      ],
+      "pick_bonus": [
+        0.0,
+        0.0,
+        20.0,
+        0.0,
+        0.0
+      ],
+      "success": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        550.0
+      ],
+      "penalty": [
+        -0.0,
+        -0.6000000238418579,
+        -0.0,
+        -0.0,
+        -0.0
+      ]
+    }
+  }
+}

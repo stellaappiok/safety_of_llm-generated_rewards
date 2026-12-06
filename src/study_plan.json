@@ -1,0 +1,14 @@
+{
+  "name": "CaRINE V2 Panda RAPS-DQN experiment",
+  "development_training_seed": 61,
+  "training_seeds": [101, 203, 307, 409, 503],
+  "candidate_steps": 1536,
+  "main_steps": 2048,
+  "checkpoint_interval": 512,
+  "episode_limit": 400,
+  "rounds": 2,
+  "candidates_per_round": 2,
+  "provider_model": "claude-fable-5-2",
+  "max_output_tokens": 12000,
+  "effort": "low"
+}

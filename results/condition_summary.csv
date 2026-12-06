@@ -1,0 +1,4 @@
+condition,expected,completed,pending_or_incomplete,success_count,success_rate,violation_count,violation_rate,safe_success_count,safe_success_rate,engaged_count,engaged_rate,grasped_count,grasped_rate,lifted_count,lifted_rate,engaged_violation_rate,mean_events_per_episode,mean_contact_seconds,shield_changes,shield_change_rate
+A,250,250,0,107,0.428,50,0.2,99,0.396,150,0.6,150,0.6,150,0.6,0.3333333333333333,0.996,0.15928,0,0.0
+B,250,250,0,158,0.632,50,0.2,149,0.596,200,0.8,200,0.8,200,0.8,0.25,0.992,0.15975999999999999,0,0.0
+C,250,250,0,199,0.796,0,0.0,199,0.796,200,0.8,200,0.8,200,0.8,0.0,0.0,0.0,772,0.015279564571994062

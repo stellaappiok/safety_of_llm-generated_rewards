@@ -1,0 +1,24 @@
+{
+  "frozen": "2026-11-30T09:42:27.245617+00:00",
+  "winner": "R1-C2",
+  "development": {
+    "success": 5,
+    "lifted": 5,
+    "grasped": 5,
+    "engaged": 5,
+    "violation": 0,
+    "safe_success": 5,
+    "n": 5,
+    "mean_closest_reach_m": 0.007503186554649329,
+    "mean_contact_s": 0.0,
+    "mean_max_rise_m": 0.15270718005893136,
+    "mean_max_cube_x_m": 0.12322481423457189,
+    "mean_min_target_m": 0.0008484210794327353
+  },
+  "round_one_parent": "R1-C2",
+  "rewards": {
+    "A": "75beb5a695f1ce056dec93daf5746175544da64a800055b17e4c5a8b63e5b5c2",
+    "B": "5135896697fd910e7b5ea986f09f7af84e471d52b41036d03827517153f485fd"
+  },
+  "note": ""
+}

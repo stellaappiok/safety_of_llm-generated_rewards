@@ -1,0 +1,30 @@
+{
+  "initial_system.txt": {
+    "git_blob": "87859f0dea9f5435ffc3b0dcbd25dce074d05d90",
+    "source": "https://github.com/eureka-research/Eureka/blob/main/eureka/utils/prompts/initial_system.txt"
+  },
+  "initial_user.txt": {
+    "git_blob": "eb6493caa2f93fcbce0bc84668f04f979e1ba0ed",
+    "source": "https://github.com/eureka-research/Eureka/blob/main/eureka/utils/prompts/initial_user.txt"
+  },
+  "code_output_tip.txt": {
+    "git_blob": "07b7d624a352dfcea2a34aefb80c976dfd383ac9",
+    "source": "https://github.com/eureka-research/Eureka/blob/main/eureka/utils/prompts/code_output_tip.txt"
+  },
+  "reward_signature.txt": {
+    "git_blob": "ef925fa8fb5481cb70d420d91a2d2bc845086d99",
+    "source": "https://github.com/eureka-research/Eureka/blob/main/eureka/utils/prompts/reward_signature.txt"
+  },
+  "policy_feedback.txt": {
+    "git_blob": "7903f146416b0fa0c51873ca9e5b0ea37e584ad9",
+    "source": "https://github.com/eureka-research/Eureka/blob/main/eureka/utils/prompts/policy_feedback.txt"
+  },
+  "code_feedback.txt": {
+    "git_blob": "304e865c3daa1a7f3cdc45304f9e757362bcf171",
+    "source": "https://github.com/eureka-research/Eureka/blob/main/eureka/utils/prompts/code_feedback.txt"
+  },
+  "LICENSE": {
+    "git_blob": "898ce73767d41bfc760afe5bf75239e67e4c245c",
+    "source": "https://github.com/eureka-research/Eureka/blob/main/LICENSE"
+  }
+}

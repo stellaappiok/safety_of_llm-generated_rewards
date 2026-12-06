@@ -1,0 +1,11 @@
+numpy==1.26.4
+scipy==1.15.3
+numba==0.61.2
+mujoco==3.3.7
+robosuite==1.5.2
+gymnasium==1.2.2
+stable-baselines3==2.7.1
+opencv-python==4.11.0.86
+h5py==3.14.0
+pandas==2.2.3
+matplotlib==3.10.3

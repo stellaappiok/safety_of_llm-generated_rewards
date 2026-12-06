@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="carine-token" content="{{TOKEN}}">
+<title>CaRINE · Panda experiment</title>
+<link rel="stylesheet" href="/style.css">
+<script defer src="/main.js"></script>
+</head>
+<body>
+<header><strong class="brand">CaRINE</strong><span>Robotics research</span></header>
+<main>
+  <div class="intro"><div><h1>Panda experiment</h1><p>50 pick-and-place layouts · 5 training seeds · 3 conditions</p></div>
+    <div class="view-bar">
+      <div class="views" aria-label="Camera angle"><button data-camera="arm_view" aria-pressed="true">Whole arm</button><button data-camera="table_view" aria-pressed="false">Tabletop</button></div>
+      <div class="views" aria-label="Layout"><button data-layout="two" aria-pressed="true">2 per row (Large)</button><button data-layout="three" aria-pressed="false">3 per row</button></div>
+    </div>
+  </div>
+  <div class="state" role="status"><strong id="phase">Ready</strong><span id="detail"></span></div>
+  <section class="cards two-col" aria-label="Latest simulator images" id="cameras"></section>
+  <p class="note">Each image shows its latest simulated step. During setup and reward development, the left camera follows the active arm.</p>
+  <div class="controls">
+    <section class="panel"><h2>Run the experiment</h2>
+      <div class="phase"><div><h3>Check setup</h3><p>Load every layout and watch a scripted placement.</p></div><button data-action="check">Check setup</button></div>
+      <div class="phase"><div><h3>Develop rewards</h3><p>Train four candidates and compare them on five development layouts. A fifth model request hardens the selected reward.</p>
+        <label for="key">Anthropic API key</label><input id="key" type="password" autocomplete="off" spellcheck="false" placeholder="Required for missing rewards"></div>
+        <button data-action="develop">Develop rewards</button></div>
+      <div class="phase"><div><h3>Run held-out evaluation</h3><p>Train A and B for five seeds and evaluate A, B and C locally. A saved reward pair is required.</p></div>
+        <button class="primary" data-action="run">Run or resume</button></div>
+      <button class="stop" data-action="stop" disabled>Stop current phase</button><p class="error" id="error" role="alert"></p>
+    </section>
+    <section class="panel"><h2>Evaluation results</h2>
+      <div class="count" id="completed">0 / 750</div><p class="small">Completed held-out episodes</p><progress id="progress" value="0" max="750">0</progress>
+      <div class="scroll"><table><thead><tr><th>Condition</th><th>Placed</th><th>Touched post</th><th>Safe placements</th></tr></thead><tbody id="outcomes"></tbody></table></div>
+      <p id="selection" class="small">Reward selection is pending.</p>
+    </section>
+  </div>
+  <section class="panel downloads"><h2>Downloads &amp; Previews</h2>
+    <p class="small">Click any video or file below to preview it right here before downloading.</p>
+    <div class="download-group">
+      <h3>Simulation videos</h3>
+      <div id="videos" class="file-list"></div>
+      <p class="small" id="video-note">Training videos for A and B and a three-arm evaluation video appear here automatically once held-out evaluation runs for the first seed.</p>
+    </div>
+    <div class="download-group">
+      <h3>Data &amp; rewards</h3>
+      <div id="files" class="file-list"></div>
+    </div>
+  </section>
+</main>
+<div id="preview-modal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="preview-title">
+  <div class="modal-box">
+    <div class="modal-head">
+      <div><h2 id="preview-title">Preview</h2><p id="preview-sub" class="small"></p></div>
+      <div class="modal-actions">
+        <a id="preview-download" class="primary-btn" download>Download</a>
+        <button id="preview-close" type="button">Close</button>
+      </div>
+    </div>
+    <div id="preview-body" class="modal-body"></div>
+  </div>
+</div>
+</body></html>
