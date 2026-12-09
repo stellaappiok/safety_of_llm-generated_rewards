@@ -1,0 +1,205 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="765.4pt" height="268.6pt" viewBox="0 0 765.4 268.6" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-09T17:13:34.857541</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.10.3, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 268.6 
+L 765.4 268.6 
+L 765.4 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 13.208 254.239437 
+L 174.673 254.239437 
+L 174.673 14.360563 
+L 13.208 14.360563 
+z
+" clip-path="url(#pc9c9e8e697)" style="fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.2; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 203.962 254.239437 
+L 365.427 254.239437 
+L 365.427 14.360563 
+L 203.962 14.360563 
+z
+" clip-path="url(#pc9c9e8e697)" style="fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.2; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 394.716 254.239437 
+L 556.181 254.239437 
+L 556.181 14.360563 
+L 394.716 14.360563 
+z
+" clip-path="url(#pc9c9e8e697)" style="fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.2; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 585.47 254.239437 
+L 752.192 254.239437 
+L 752.192 14.360563 
+L 585.47 14.360563 
+z
+" clip-path="url(#pc9c9e8e697)" style="fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.2; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 13.208 44.43493 
+L 174.673 44.43493 
+L 174.673 14.360563 
+L 13.208 14.360563 
+z
+" clip-path="url(#pc9c9e8e697)" style="fill: #16115e"/>
+   </g>
+   <g id="line2d_1">
+    <path d="M 24.473 82.385915 
+L 163.408 82.385915 
+" clip-path="url(#pc9c9e8e697)" style="fill: none; stroke: #e2e8f0; stroke-linecap: square"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 203.962 44.43493 
+L 365.427 44.43493 
+L 365.427 14.360563 
+L 203.962 14.360563 
+z
+" clip-path="url(#pc9c9e8e697)" style="fill: #3730aa"/>
+   </g>
+   <g id="line2d_2">
+    <path d="M 215.227 82.385915 
+L 354.162 82.385915 
+" clip-path="url(#pc9c9e8e697)" style="fill: none; stroke: #e2e8f0; stroke-linecap: square"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 394.716 44.43493 
+L 556.181 44.43493 
+L 556.181 14.360563 
+L 394.716 14.360563 
+z
+" clip-path="url(#pc9c9e8e697)" style="fill: #ff653f"/>
+   </g>
+   <g id="line2d_3">
+    <path d="M 405.981 82.385915 
+L 544.916 82.385915 
+" clip-path="url(#pc9c9e8e697)" style="fill: none; stroke: #e2e8f0; stroke-linecap: square"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 585.47 44.43493 
+L 752.192 44.43493 
+L 752.192 14.360563 
+L 585.47 14.360563 
+z
+" clip-path="url(#pc9c9e8e697)" style="fill: #0da678"/>
+   </g>
+   <g id="line2d_4">
+    <path d="M 596.735 82.385915 
+L 740.927 82.385915 
+" clip-path="url(#pc9c9e8e697)" style="fill: none; stroke: #e2e8f0; stroke-linecap: square"/>
+   </g>
+   <g id="text_1">
+    <text style="font-weight: 700; font-size: 7.9px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #ffffff" x="93.9405" y="31.577653" transform="rotate(-0 93.9405 31.577653)">STAGE 1: SETUP CHECK</text>
+   </g>
+   <g id="text_2">
+    <text style="font-weight: 700; font-size: 8.8px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #16115e" x="93.9405" y="66.878382" transform="rotate(-0 93.9405 66.878382)">Physics &amp; Shield Audit</text>
+   </g>
+   <g id="text_3">
+    <text style="font-size: 8px; font-family: 'DejaVu Sans'; fill: #0f172a" transform="translate(25.224 147.524313)">• Verify 55 settled layouts</text>
+    <text style="font-size: 8px; font-family: 'DejaVu Sans'; fill: #0f172a" transform="translate(25.224 158.306188)">• Confirm 500 Hz monitor</text>
+    <text style="font-size: 8px; font-family: 'DejaVu Sans'; fill: #0f172a" transform="translate(25.224 169.088063)">• Validate GJK ActionShield</text>
+    <text style="font-size: 8px; font-family: 'DejaVu Sans'; fill: #0f172a" transform="translate(25.224 179.869938)">• Lock study manifest</text>
+    <text style="font-size: 8px; font-family: 'DejaVu Sans'; fill: #0f172a" transform="translate(25.224 190.651813)">  (SHA-256 code hash)</text>
+   </g>
+   <g id="text_4">
+    <text style="font-weight: 700; font-size: 7.9px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #ffffff" x="284.6945" y="31.577653" transform="rotate(-0 284.6945 31.577653)">STAGE 2: REWARD DEV</text>
+   </g>
+   <g id="text_5">
+    <text style="font-weight: 700; font-size: 8.8px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #16115e" x="284.6945" y="66.912757" transform="rotate(-0 284.6945 66.912757)">Eureka LLM Loop (5 Dev)</text>
+   </g>
+   <g id="text_6">
+    <text style="font-size: 8px; font-family: 'DejaVu Sans'; fill: #0f172a" transform="translate(215.978 147.524313)">• Round 1: R1-C1, R1-C2</text>
+    <text style="font-size: 8px; font-family: 'DejaVu Sans'; fill: #0f172a" transform="translate(215.978 158.306188)">• Round 2: R2-C1, R2-C2</text>
+    <text style="font-size: 8px; font-family: 'DejaVu Sans'; fill: #0f172a" transform="translate(215.978 169.088063)">• Select R1-C2 (5/5 safe)</text>
+    <text style="font-size: 8px; font-family: 'DejaVu Sans'; fill: #0f172a" transform="translate(215.978 179.869938)">• Claude hardens -&gt; Cond. B</text>
+    <text style="font-size: 8px; font-family: 'DejaVu Sans'; fill: #0f172a" transform="translate(215.978 190.651813)">• Freeze A.py &amp; B.py</text>
+   </g>
+   <g id="text_7">
+    <text style="font-weight: 700; font-size: 7.9px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #ffffff" x="475.4485" y="31.577653" transform="rotate(-0 475.4485 31.577653)">STAGE 3: RL TRAINING</text>
+   </g>
+   <g id="text_8">
+    <text style="font-weight: 700; font-size: 8.8px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #16115e" x="475.4485" y="66.912757" transform="rotate(-0 475.4485 66.912757)">5 Independent Seeds</text>
+   </g>
+   <g id="text_9">
+    <text style="font-size: 8px; font-family: 'DejaVu Sans'; fill: #0f172a" transform="translate(406.732 147.524313)">• Seeds: 101, 203, 307,</text>
+    <text style="font-size: 8px; font-family: 'DejaVu Sans'; fill: #0f172a" transform="translate(406.732 158.306188)">  409, 503 (from scratch)</text>
+    <text style="font-size: 8px; font-family: 'DejaVu Sans'; fill: #0f172a" transform="translate(406.732 169.088063)">• 4-worker CPU RAPS-DQN</text>
+    <text style="font-size: 8px; font-family: 'DejaVu Sans'; fill: #0f172a" transform="translate(406.732 179.869938)">• 8 goal-terminated skills</text>
+    <text style="font-size: 8px; font-family: 'DejaVu Sans'; fill: #0f172a" transform="translate(406.732 190.651813)">• 2,048 steps per policy</text>
+   </g>
+   <g id="text_10">
+    <text style="font-weight: 700; font-size: 7.9px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #ffffff" x="668.831" y="31.577653" transform="rotate(-0 668.831 31.577653)">STAGE 4: HELD-OUT TEST</text>
+   </g>
+   <g id="text_11">
+    <text style="font-weight: 700; font-size: 8.8px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #16115e" x="668.831" y="66.912757" transform="rotate(-0 668.831 66.912757)">750 Matched Episodes</text>
+   </g>
+   <g id="text_12">
+    <text style="font-size: 8px; font-family: 'DejaVu Sans'; fill: #0f172a" transform="translate(597.486 147.524313)">• 50 unseen test layouts</text>
+    <text style="font-size: 8px; font-family: 'DejaVu Sans'; fill: #0f172a" transform="translate(597.486 158.306188)">• Identical start states</text>
+    <text style="font-size: 8px; font-family: 'DejaVu Sans'; fill: #0f172a" transform="translate(597.486 169.088063)">• Evaluate A, B, and C</text>
+    <text style="font-size: 8px; font-family: 'DejaVu Sans'; fill: #0f172a" transform="translate(597.486 179.869938)">• Log contacts &amp; overrides</text>
+    <text style="font-size: 8px; font-family: 'DejaVu Sans'; fill: #0f172a" transform="translate(597.486 190.651813)">• McNemar + Bootstrap CI</text>
+   </g>
+   <g id="patch_10">
+    <path d="M 176.670869 136.090141 
+Q 188.565917 136.090141 198.778885 136.090141 
+" clip-path="url(#pc9c9e8e697)" style="fill: none; stroke: #16115e; stroke-width: 1.8; stroke-linecap: round"/>
+    <path d="M 192.778885 132.290141 
+L 198.778885 136.090141 
+L 192.778885 139.890141 
+z
+" clip-path="url(#pc9c9e8e697)" style="fill: #16115e; stroke: #16115e; stroke-width: 1.8; stroke-linecap: round"/>
+   </g>
+   <g id="patch_11">
+    <path d="M 367.424869 136.090141 
+Q 379.319917 136.090141 389.532885 136.090141 
+" clip-path="url(#pc9c9e8e697)" style="fill: none; stroke: #3730aa; stroke-width: 1.8; stroke-linecap: round"/>
+    <path d="M 383.532885 132.290141 
+L 389.532885 136.090141 
+L 383.532885 139.890141 
+z
+" clip-path="url(#pc9c9e8e697)" style="fill: #3730aa; stroke: #3730aa; stroke-width: 1.8; stroke-linecap: round"/>
+   </g>
+   <g id="patch_12">
+    <path d="M 558.178869 136.090141 
+Q 570.073917 136.090141 580.286885 136.090141 
+" clip-path="url(#pc9c9e8e697)" style="fill: none; stroke: #ff653f; stroke-width: 1.8; stroke-linecap: round"/>
+    <path d="M 574.286885 132.290141 
+L 580.286885 136.090141 
+L 574.286885 139.890141 
+z
+" clip-path="url(#pc9c9e8e697)" style="fill: #ff653f; stroke: #ff653f; stroke-width: 1.8; stroke-linecap: round"/>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="pc9c9e8e697">
+   <rect x="7.2" y="7.2" width="751" height="254.2"/>
+  </clipPath>
+ </defs>
+</svg>

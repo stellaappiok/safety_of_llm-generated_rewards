@@ -173,9 +173,16 @@ To reproduce the exact 750-trial evaluation with **$0 API cost**, copy `results/
 
 ## References
 
-- Agarwal, R., et al. (2021). *Deep Reinforcement Learning at the Edge of the Statistical Precipice*. NeurIPS.
-- Alshiekh, M., et al. (2018). *Safe Reinforcement Learning via Shielding*. AAAI.
-- Dalal, M., Pathak, D., & Salakhutdinov, R. (2021). *Accelerating Robotic Reinforcement Learning via Parameterized Action Primitives (RAPS)*. CoRL.
-- Ma, Y. J., et al. (2024). *Eureka: Human-Level Reward Design via Coding Large Language Models*. ICLR.
-- Peng, Y., et al. (2026). *MANIGUARD: A Benchmark and Data Suite for Specification-Grounded Safety Evaluation and Improvement of Robotic Manipulation*.
-- Thananjeyan, B., et al. (2021). *Recovery RL: Safe Reinforcement Learning with Learned Recovery Zones*. IEEE RA-L.
+- Agarwal, R., Schwarzer, M., Castro, P. S., Courville, A., & Bellemare, M. G. (2021). *Deep Reinforcement Learning at the Edge of the Statistical Precipice*. Advances in Neural Information Processing Systems (NeurIPS). https://arxiv.org/abs/2108.13264
+- Alshiekh, M., Bloem, R., Ehlers, R., Konighofer, B., Niekum, S., & Topcu, U. (2018). *Safe Reinforcement Learning via Shielding*. Proceedings of the AAAI Conference on Artificial Intelligence, 32(1). https://doi.org/10.1609/aaai.v32i1.11797
+- Dalal, M., Pathak, D., & Salakhutdinov, R. (2021). *Accelerating Robotic Reinforcement Learning via Parameterized Action Primitives (RAPS)*. Conference on Robot Learning (CoRL). https://arxiv.org/abs/2110.15360
+- Ma, Y. J., Liang, W., Wang, G., Huang, D. A., Bastani, O., Jayaraman, D., Zhu, Y., Fan, L., & Anandkumar, A. (2024). *Eureka: Human-Level Reward Design via Coding Large Language Models*. International Conference on Learning Representations (ICLR). https://arxiv.org/abs/2310.12931
+- McNemar, Q. (1947). *Note on the sampling error of the difference between correlated proportions or percentages*. Psychometrika, 12(2), 153-157. https://doi.org/10.1007/BF02295996
+- Mnih, V., Kavukcuoglu, K., Silver, D., Rusu, A. A., Veness, J., Bellemare, M. G., Graves, A., Riedmiller, M., Fidjeland, A. K., Ostrovski, G., Petersen, S., Beattie, C., Sadik, A., Antonoglou, I., King, H., Kumaran, D., Wierstra, D., Legg, S., & Hassabis, D. (2015). *Human-level control through deep reinforcement learning*. Nature, 518(7540), 529-533. https://doi.org/10.1038/nature14236
+- Peng, Y., Wang, P., Zhan, S. S., Lyu, Y., Ni, Z., Yan, J., Wong, F., Jiao, R., Yin, H., Cao, X., Shao, H., Li, M., Zhang, R., & Zhu, Q. (2026). *MANIGUARD: A Benchmark and Data Suite for Specification-Grounded Safety Evaluation and Improvement of Robotic Manipulation*. arXiv. https://arxiv.org/abs/2608.17386
+- Thananjeyan, B., Balakrishna, A., Nair, S., Luo, M., Srinivasan, K., Hwang, M., Gonzalez, J. E., Ibarz, J., Finn, C., & Goldberg, K. (2021). *Recovery RL: Safe reinforcement learning with learned recovery zones*. IEEE Robotics and Automation Letters, 6(3), 4915-4922. https://doi.org/10.1109/LRA.2021.3070252
+- Todorov, E., Erez, T., & Tassa, Y. (2012). *MuJoCo: A physics engine for model-based control*. IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS), 5026-5033. https://doi.org/10.1109/IROS.2012.6386109
+- Xie, T., Zhao, S., Wu, C. H., Liu, Y., Luo, Q., Zhong, V., Yang, Y., & Yu, T. (2023). *Text2Reward: Reward Shaping with Language Models for Reinforcement Learning*. arXiv. https://arxiv.org/abs/2309.11489
+- Yang, P., Wang, X., Jing, P., Wen, K., Qu, Y., Huang, Z., Fu, M., Liu, X., Shen, Y., & Shi, F. (2026). *RARM: Confidence-Gated Progress Reward Modelling for RL in Manipulation*. arXiv. https://arxiv.org/abs/2606.22027
+- Zhang, H., Zeng, Z., Wang, B., Li, L., Lin, L., & Cheng, L. (2026). *Dream2Reward: Transition-Alignment Reward Models from Positive Demonstrations for Robotic Manipulation*. arXiv. https://arxiv.org/abs/2608.18787
+- Zhu, Y., Wong, J., Mandlekar, A., Martin-Martin, R., Joshi, A., Nasiriany, S., & Zhu, Y. (2020). *robosuite: A Modular Simulation Framework and Benchmark for Robot Learning*. arXiv. https://arxiv.org/abs/2009.12293
