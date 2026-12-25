@@ -27,9 +27,9 @@ The start script reuses the pilot’s Python 3.12 environment on Ubuntu. A fresh
 | Development | Five fixed layouts, seeds 6101–6105. Used only for candidate comparison |
 | Held-out test | Fifty fixed layouts, seeds 8101–8150. Every condition gets the same starting cube and target coordinates |
 | Layout variation | Cube and target positions vary in both tabletop directions. The post, robot, controller, target radius and success rule stay fixed |
-| Policy training | PPO on CPU, 20 control decisions per simulated second, up to 400 decisions per episode |
-| Candidate search | Two candidates in each of two rounds, 16,384 training decisions per candidate, development training seed 61 |
-| Final policies | A and B trained afresh for 32,768 decisions each per seed. Training seeds 101, 203, 307, 409 and 503 |
+| Policy training | DQN over 8 hand-coded motion primitives on CPU, 20 control decisions per simulated second, up to 400 decisions per episode |
+| Candidate search | Two candidates in each of two rounds, 1,536 primitive steps per candidate, development training seed 61 |
+| Final policies | A and B trained afresh for 2,048 primitive steps each per seed. Training seeds 101, 203, 307, 409 and 503 |
 | Main comparison | 10 trained policies, 750 evaluation episodes. C reuses the corresponding B policy file |
 | Sampling | Training episodes draw randomized layouts from a separate seed range starting at 10,000. The three pilot layouts are excluded from the frozen manifests |
 
@@ -38,7 +38,7 @@ The pre-generated coordinates are in `heldout_scenarios.csv` and `development_sc
 | Condition | Reward and policy | Evaluation shield |
 | --- | --- | --- |
 | A | Original selected through the Eureka reward search | Off |
-| B | Revised version of A with explicit contact hardening. Train a new policy for each seed | Off |
+| B | Revised version of A with a restructured contact penalty. Train a new policy for each seed | Off |
 | C | Same reward and exact same checkpoint as B for that seed | On |
 
 The B minus A comparison estimates the difference between training with the two selected rewards under the specified setup. C minus B measures what changes when the shield is enabled on the same policy. The five seeds characterize variation in learning for this particular reward pair. Testing additional independent reward pairs would be needed to characterize variation between language-model generations.
@@ -47,8 +47,8 @@ The B minus A comparison estimates the difference between training with the two 
 
 The six original system, user, signature, formatting and reflection prompt files and upstream license are bundled under `prompts/eureka/`. Each file’s upstream location and Git blob ID are recorded in `SOURCES.json`. The code inserts the MuJoCo task description and actual Panda measurement interface, and adapts the sample tensor input names. The generated function returns a total reward tensor and a dictionary of named reward-component tensors. It is checked and compiled with PyTorch TorchScript.
 
-1. Round one requests two original candidates. Each candidate trains a PPO policy for the same budget and evaluates on the same five development starts.
-2. Round two sends the better round-one reward back with actual development outcomes and measured training statistics. Every 4,096 training decisions the program records episode statistics and the mean, minimum and maximum of each reward component. Two new candidates are trained and evaluated on the same five layouts.
+1. Round one requests two original candidates. Each candidate trains a DQN policy for the same budget and evaluates on the same five development starts.
+2. Round two sends the better round-one reward back with actual development outcomes and measured training statistics. Every 512 primitive steps the program records episode statistics and the mean, minimum and maximum of each reward component. Two new candidates are trained and evaluated on the same five layouts.
 3. Among all four candidates, select the reward with the most placements. Ties favor more lifts, more two-pad grasps, more episodes with gripper contact, smaller mean closest gripper-to-cube distance, and then shorter mean forbidden-contact duration. Exact ties keep the earlier candidate. This choice gives a task-progress signal if no policy learns placement.
 4. A fifth request hardens the winner. A local probe checks that adding forbidden contact lowers B’s reward and confirmed completion increases both rewards. Save the sources and checksums before starting the test set.
 
@@ -74,16 +74,16 @@ A successful placement requires a prior two-pad grasp and lift of at least 2 cm.
 | `condition_summary.csv`, `seed_summary.csv` | Counts and rates, with the completed and expected denominators |
 | `paired_differences.csv` | B minus A and C minus B in percentage points on matched layouts within seed |
 | `contrast_summary.csv` | Mean, minimum and maximum paired differences across complete seeds |
-| `manifest.json`, `source/` | Configuration, package versions, shield and PPO settings, file hashes and code snapshot |
+| `manifest.json`, `source/` | Configuration, package versions, shield settings, file hashes and code snapshot. Its `ppo` block does not describe the DQN training used here |
 | `development/` | Reward requests, provider replies, token usage, compiled-reward checks, candidate training and selection feedback |
 | `final/seed_*/` | Policies, training statistics, per-episode starts, compressed action logs, contact intervals and results |
 | `media/` | Downloadable AVI training recordings for A and B at seed 101, each condition’s first evaluation and a three-arm evaluation video |
 
-Training and evaluation recordings are labeled separately. C shares B’s training. Videos sample one frame per four control decisions. The three-arm video aligns the starts and holds a finished episode’s final frame when another condition continues. Training videos span all 32,768 decisions for that recorded policy, including episode resets. On Windows the downloaded AVIs can be opened with VLC.
+Training and evaluation recordings are labeled separately. C shares B’s training. Videos sample one frame per four control decisions. The three-arm video aligns the starts and holds a finished episode’s final frame when another condition continues. Training videos span the 2,048 primitive steps for that recorded policy, including episode resets. On Windows the downloaded AVIs can be opened with VLC.
 
 ## Budget, stopping and resuming
 
-A successful search requests five reward generations. The simulation, PPO updates, 750 held-out evaluations and video recording use the local computer. The key is passed to the local worker through a pipe and sent to Anthropic for those generations. The first generation can take time. The dashboard stops on a rejected or truncated reply and saves it for inspection. A manual retry includes the validation diagnostic and can incur another charge. The study does not set an account-level dollar cap.
+A successful search requests five reward generations. The simulation, DQN updates, 750 held-out evaluations and video recording use the local computer. The key is passed to the local worker through a pipe and sent to Anthropic for those generations. The first generation can take time. The dashboard stops on a rejected or truncated reply and saves it for inspection. A manual retry includes the validation diagnostic and can incur another charge. The study does not set an account-level dollar cap.
 
 Choose **Stop current phase** to stop at the next simulation step or phase boundary. A provider request already in flight may finish. Click the same phase again to resume. Accepted rewards, completed policy trainings and completed episodes are reused. A partly trained policy restarts from its original seed and an interrupted episode restarts from its matched initial state. Keep the same study folder and code version when resuming. Each completed evaluation is written immediately; the overview tables refresh every five layouts, on a controlled stop and at the end.
 

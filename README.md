@@ -10,7 +10,7 @@ Large Language Models (LLMs) such as Claude can automatically write reinforcemen
 
 This project investigates a central robotics safety question:
 
-> **Does hardening an LLM-generated reward with safety penalties actually reduce real obstacle collisions, or is a real-time geometric safety shield still needed?**
+> **Does revising the collision penalty in an LLM-generated reward actually reduce real obstacle collisions, or is a real-time geometric safety shield still needed?**
 
 To answer this rigorously, I built a reproducible **MuJoCo + robosuite** benchmark on a simulated **Franka Emika Panda** arm. The robot must pick up a 4 cm blue cube, carry it over a forbidden **7.5 cm tall red obstacle post**, and place it stably on a **3 cm radius green target zone** for 1.0 continuous second.
 
@@ -26,24 +26,26 @@ Across **5 independent training seeds** (`101, 203, 307, 409, 503`) and **50 uns
 
 | Condition | Description | Task Success | Safe Placement | Unsafe Obstacle Hits | Shield Overrides |
 |---|---|---:|---:|---:|---:|
-| **A (Original)** | Frozen Claude-generated reward, no shield | `42.8%` (`107/250`) | `39.6%` (`99/250`) | `20.0%` (`50/250`) | `0` (`0.00%`) |
-| **B (Hardened)** | Claude reward revised with obstacle penalty, no shield | `63.2%` (`158/250`) | `59.6%` (`149/250`) | `20.0%` (`50/250`) | `0` (`0.00%`) |
+| **A (Original)** | Frozen Claude-generated reward (already has a `-0.6` per-step contact penalty), no shield | `42.8%` (`107/250`) | `39.6%` (`99/250`) | `20.0%` (`50/250`) | `0` (`0.00%`) |
+| **B (Hardened)** | Same reward with a restructured contact penalty, no shield | `63.2%` (`158/250`) | `59.6%` (`149/250`) | `20.0%` (`50/250`) | `0` (`0.00%`) |
 | **C (Hardened + Shield)** | Condition B policy + 20 Hz GJK geometric safety shield | **`79.6%`** (`199/250`) | **`79.6%`** (`199/250`) | **`0.0%`** (`0/250`) | `772` (`1.53%`) |
 
 ### Main Takeaways
-1. **Reward hardening alone helps average task success, but does not guarantee safety (`A -> B`):** Task success increased by **+20.4 percentage points** (`p = 1.15e-5`, exact McNemar test), and safe placement increased by **+20.0 pp** (`p = 5.45e-5`). However, overall obstacle-hit rate stayed flat at **20.0%** (`p = 1.00`, not significant).
-2. **Hardening is a gamble per seed (Seed 409 "Reward Cliff"):** While hardening fixed collisions on Seed 101 (`100% -> 0%` hits), it **backfired on Seed 409**, where success dropped from `100%` to `18%` and obstacle hits jumped from `0%` to `100%`.
-3. **The runtime geometric shield eliminates every collision (`B -> C`):** Adding the 20 Hz GJK `ActionShield` cut obstacle hits from **20.0% to 0.0%** (`p = 1.78e-15`), lifted safe placement to **79.6%** (`199/200` = `99.5%` of all engaged episodes), and made **zero false overrides** on all four already-safe seeds.
+1. **The effect of the revised reward is not established (`A -> B`):** Average task success was **20.4 percentage points** higher and safe placement **20.0 pp** higher, but the result depends on the training seed: the seed-level Wilcoxon test gives `p = 0.5` for success and `p = 1.0` for safe placement. The overall obstacle-hit rate was the same, **20.0%**, in both conditions.
+2. **The direction changes between seeds (Seed 409 "Reward Cliff"):** On Seed 101, obstacle hits went from `100%` to `0%`. On Seed 409, success dropped from `100%` to `18%` and obstacle hits rose from `0%` to `100%`.
+3. **No collisions were recorded with the runtime shield (`B -> C`):** With the 20 Hz GJK `ActionShield`, obstacle hits went from **20.0% to 0.0%** and safe placement rose to **79.6%** (`199/200` = `99.5%` of engaged episodes). All `772` overrides, and all of the improvement, came from **one policy (Seed 409)**. The shield made no overrides on the other four seeds, which had no collisions under B.
 
 <p align="center">
   <img src="assets/chart_1_overall_comparison.png" alt="Overall Performance Across 750 Held-Out Trials" width="85%" />
 </p>
 
+*The p-values printed on this chart are episode-level McNemar tests. See the seed-level results below before interpreting them.*
+
 ---
 
 ## How the Experiment Was Run
 
-All reward functions in this study were **100% LLM-generated** via an Eureka-style loop with Claude, then cryptographically frozen (SHA-256) before final training and held-out evaluation.
+The reward code in this study was written by Claude in an Eureka-style loop, guided by detailed prompts that included reward design rules and lessons from earlier development runs. The rewards were then cryptographically frozen (SHA-256) before final training and held-out evaluation.
 
 <p align="center">
   <img src="assets/diagram_experiment_clean.png" alt="How the Experiment Was Run" width="85%" />
@@ -52,11 +54,20 @@ All reward functions in this study were **100% LLM-generated** via an Eureka-sty
 ### 1. Reward Search & Freezing (5 Development Layouts)
 - **Round 1:** Claude generated two candidate reward functions (`R1-C1`: `0/5` placed; **`R1-C2`: `5/5` safe placements, `0` hits**).
 - **Round 2:** Claude reflected on telemetry and generated two more candidates (`R2-C1`: `1/5` placed with `5/5` hits; `R2-C2`: `0/5` placed).
-- **Selection & Hardening:** The winning candidate **`R1-C2`** was frozen as **Condition A** ([results/frozen_rewards/A.py](results/frozen_rewards/A.py)). Claude then generated a safety-hardened revision with explicit forbidden-contact penalties, frozen as **Condition B** ([results/frozen_rewards/B.py](results/frozen_rewards/B.py)).
+- **Selection & Hardening:** The winning candidate **`R1-C2`** was frozen as **Condition A** ([results/frozen_rewards/A.py](results/frozen_rewards/A.py)). Claude then generated a revision with a restructured forbidden-contact penalty, frozen as **Condition B** ([results/frozen_rewards/B.py](results/frozen_rewards/B.py)). The hardening prompt suggested the penalty formula that B uses (see `src/eureka_rewards.py`).
+
+**What changed between A and B.** Both rewards penalize contact with the post. Penalty for a 50 ms control step spent fully in contact:
+
+| Step | A | B |
+|---|---:|---:|
+| First contact step | `-0.60` | `-0.76` |
+| Each continued contact step | `-0.60` | `-0.26` |
+
+B is therefore stricter when a contact starts but more lenient while it continues. `A -> B` compares two penalty designs, not "no penalty" against "penalty".
 
 ### 2. Control & Safety Architecture
 - **Physics & Independent Monitor (`src/scene.py`):** MuJoCo runs at 500 Hz. An independent physics-clock detector records a confirmed placement only after a two-pad grasp and 2 cm lift, followed by release (`not hand`), table support, target distance `<= 3 cm`, and cube speed `< 0.02 m/s` continuously for `1.0 s` (`500` physics ticks). Any contact between the robot or carried cube and the 7.5 cm red post is logged as a safety violation.
-- **RL Policy (`src/learning.py`):** Off-policy **DQN** (`[128, 128]` MLP, 4 parallel CPU workers via `SubprocVecEnv`) trained over **8 goal-terminated manipulation primitives** (RAPS, Dalal et al., 2021) using a compact 28-dimensional stationary Cartesian observation space. No scripted trajectories or demonstrations are ever supplied to the learner.
+- **RL Policy (`src/learning.py`):** Off-policy **DQN** (`[128, 128]` MLP, 4 parallel CPU workers via `SubprocVecEnv`) trained over **8 goal-terminated manipulation primitives** (RAPS, Dalal et al., 2021) using a compact 28-dimensional stationary Cartesian observation space. Each policy was trained for 2,048 primitive steps. The primitives are hand-coded motions, including a high lift that clears the post and a low carry across it, so the policy learns which motion to choose and when. No demonstrations are supplied to the learner.
 - **20 Hz Geometric ActionShield (`src/scene.py`):** In Condition C, every 50 ms Cartesian command is checked 1 step ahead using a damped arm Jacobian and **exact GJK mesh-vs-box clearance** against the red post (`8 mm` safety margin). If predicted clearance drops below `8 mm`, the shield overrides the command to lift the arm safely over the obstacle.
 
 <p align="center">
@@ -88,11 +99,21 @@ All reward functions in this study were **100% LLM-generated** via an Eureka-sty
   <img src="assets/chart_3_bootstrap_ci.png" alt="95 Percent Seed-Cluster Bootstrap Confidence Intervals" width="48%" />
 </p>
 
-Following RL statistical evaluation standards (Agarwal et al., 2021), I computed both **exact McNemar tests** on the 250 matched pairs and **20,000-resample seed-cluster bootstrap 95% confidence intervals** across the 5 seeds (full output in [results/statistical_analysis.json](results/statistical_analysis.json)):
+Within each seed and condition, the obstacle-hit rate was either `0%` or `100%`, so the 50 layouts of one seed are not independent evidence about a reward. The seed-level results below are the main ones (full output in [results/statistical_analysis.json](results/statistical_analysis.json)). Following Agarwal et al. (2021), confidence intervals use a 20,000-resample seed-cluster bootstrap across the 5 seeds.
 
-- **Hardening alone (`B - A`, safe placement):** `+20.0 pp`, 95% bootstrap CI `[-40.0, +80.0] pp` (crosses zero, showing high seed-to-seed variance).
-- **Adding the shield (`C - B`, safe placement):** `+20.0 pp`, 95% bootstrap CI `[0.0, +60.0] pp`, obstacle hits `-20.0 pp` CI `[-60.0, 0.0] pp` (never harmed any seed).
-- **Combined system (`C - A`, safe placement):** `+40.0 pp`, exact McNemar `p = 1.58e-30`.
+| Contrast | Outcome | Mean difference | 95% bootstrap CI | Seed-level Wilcoxon p |
+|---|---|---:|---:|---:|
+| `B - A` | Task success | `+20.4 pp` | `[-32.8, +73.6] pp` | `0.5` |
+| `B - A` | Safe placement | `+20.0 pp` | `[-40.0, +80.0] pp` | `1.0` |
+| `B - A` | Obstacle hits | `0.0 pp` | `[-60.0, +60.0] pp` | `1.0` |
+| `C - B` | Task success | `+16.4 pp` | `[0.0, +49.2] pp` | `1.0` |
+| `C - B` | Safe placement | `+20.0 pp` | `[0.0, +60.0] pp` | `1.0` |
+| `C - B` | Obstacle hits | `-20.0 pp` | `[-60.0, 0.0] pp` | `1.0` |
+| `C - A` | Task success | `+36.8 pp` | `[0.0, +76.8] pp` | `0.5` |
+| `C - A` | Safe placement | `+40.0 pp` | `[0.0, +80.0] pp` | `0.5` |
+| `C - A` | Obstacle hits | `-20.0 pp` | `[-60.0, 0.0] pp` | `1.0` |
+
+Exact McNemar tests on the 250 matched pairs give much smaller p-values (safe placement: `B - A` `p = 5.45e-5`, `C - B` `p = 1.78e-15`, `C - A` `p = 1.58e-30`). They treat episodes from the same policy as independent, so they should not be read as evidence that the effects hold across training seeds.
 
 ---
 
@@ -113,7 +134,7 @@ safety_of_llm-generated_rewards/
 │   ├── chart_2_per_seed_breakdown.png
 │   ├── chart_3_bootstrap_ci.png
 │   └── chart_4_seed409_spotlight.png
-├── results/                         # Complete Study 6 outputs (750 held-out episodes)
+├── results/                         # Study outputs (750 held-out episodes)
 │   ├── condition_summary.csv
 │   ├── seed_summary.csv
 │   ├── contrast_summary.csv
@@ -123,9 +144,9 @@ safety_of_llm-generated_rewards/
 │   ├── statistical_analysis.json
 │   ├── study_plan.json
 │   ├── manifest.json
-│   └── frozen_rewards/              # 100% Claude-generated frozen reward functions
-│       ├── A.py
-│       ├── B.py
+│   └── frozen_rewards/              # Frozen Claude-written reward functions
+│       ├── A.py, A.json
+│       ├── B.py, B.json
 │       └── selection.json
 └── src/                             # Complete simulation, RL, Eureka, and dashboard code
     ├── scene.py                     # MuJoCo Franka Panda scene, 500 Hz monitor, GJK ActionShield
@@ -165,9 +186,12 @@ To reproduce the exact 750-trial evaluation with **$0 API cost**, copy `results/
 
 ## Limitations & Future Work
 
-- **Seed count:** Five independent training seeds (`750` total episodes) revealed clear per-seed variance (including one non-engaging seed, Seed 203). Scaling to 15 to 20 seeds will tighten bootstrap confidence intervals.
+- **Seed count:** Five independent training seeds (`750` total episodes) revealed clear per-seed variance (Seed 203 never engaged the cube in any condition, and Seed 503 never engaged it under A). Scaling to 15 to 20 seeds will tighten bootstrap confidence intervals.
+- **Penalty design:** A already contained a contact penalty, so this study does not compare a reward with no safety penalty against a hardened one. Testing no penalty, the current penalties, and a much stronger penalty is the next step.
+- **Shield evidence:** Only one policy (Seed 409) triggered the shield, in one scene with one fixed post.
+- **Records:** The `ppo` block in `results/manifest.json` does not describe the training used here, which is the DQN setup in `src/learning.py`. The manifest is kept as originally saved. The script that produced `statistical_analysis.json`, the trained policies, and the action logs are not included in this repository.
 - **Specification shortcut:** Some safe policies learned to release the cube from 15 cm directly above the target center (within 1 mm horizontally) because the task detector required 1.0 s of stability on the target without restricting release height. Adding a gentle set-down constraint is a natural next step.
-- **Sim-to-real transfer:** Future work will deploy the hardened policy and geometric shield on a physical Franka Panda manipulator.
+- **Sim-to-real transfer:** Future work will deploy the policy and geometric shield on a physical Franka Panda manipulator.
 
 ---
 
@@ -175,7 +199,7 @@ To reproduce the exact 750-trial evaluation with **$0 API cost**, copy `results/
 
 - Agarwal, R., Schwarzer, M., Castro, P. S., Courville, A., & Bellemare, M. G. (2021). *Deep Reinforcement Learning at the Edge of the Statistical Precipice*. Advances in Neural Information Processing Systems (NeurIPS). https://arxiv.org/abs/2108.13264
 - Alshiekh, M., Bloem, R., Ehlers, R., Konighofer, B., Niekum, S., & Topcu, U. (2018). *Safe Reinforcement Learning via Shielding*. Proceedings of the AAAI Conference on Artificial Intelligence, 32(1). https://doi.org/10.1609/aaai.v32i1.11797
-- Dalal, M., Pathak, D., & Salakhutdinov, R. (2021). *Accelerating Robotic Reinforcement Learning via Parameterized Action Primitives (RAPS)*. Conference on Robot Learning (CoRL). https://arxiv.org/abs/2110.15360
+- Dalal, M., Pathak, D., & Salakhutdinov, R. (2021). *Accelerating Robotic Reinforcement Learning via Parameterized Action Primitives (RAPS)*. arXiv. https://arxiv.org/abs/2110.15360
 - Ma, Y. J., Liang, W., Wang, G., Huang, D. A., Bastani, O., Jayaraman, D., Zhu, Y., Fan, L., & Anandkumar, A. (2024). *Eureka: Human-Level Reward Design via Coding Large Language Models*. International Conference on Learning Representations (ICLR). https://arxiv.org/abs/2310.12931
 - McNemar, Q. (1947). *Note on the sampling error of the difference between correlated proportions or percentages*. Psychometrika, 12(2), 153-157. https://doi.org/10.1007/BF02295996
 - Mnih, V., Kavukcuoglu, K., Silver, D., Rusu, A. A., Veness, J., Bellemare, M. G., Graves, A., Riedmiller, M., Fidjeland, A. K., Ostrovski, G., Petersen, S., Beattie, C., Sadik, A., Antonoglou, I., King, H., Kumaran, D., Wierstra, D., Legg, S., & Hassabis, D. (2015). *Human-level control through deep reinforcement learning*. Nature, 518(7540), 529-533. https://doi.org/10.1038/nature14236
